@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.shadowops.fpsdemo" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Shadow Ops FPS</name>
+    <description>极简战术 FPS Demo</description>
+    <author email="dev@shadowops.demo" href="#">Shadow Ops Team</author>
+    <content src="index.html"/>
+    <access origin="*"/>
+    <allow-intent href="http://*//"/>
+    <allow-intent href="https://*//"/>
+    <preference name="Fullscreen" value="true"/>
+    <preference name="Orientation" value="landscape"/>
+    <preference name="DisallowOverscroll" value="true"/>
+    <preference name="BackgroundColor" value="0xFF000000"/>
+    <preference name="KeepRunning" value="true"/>
+    <preference name="AndroidPersistentFileLocation" value="Compatibility"/>
+    <platform name="android">
+        <allow-intent href="market:*"/>
+        <preference name="android-minSdkVersion" value="24"/>
+        <preference name="android-targetSdkVersion" value="34"/>
+        <preference name="AndroidLaunchMode" value="singleTask"/>
+    </platform>
+</widget>

@@ -1,0 +1,802 @@
+:root {
+    --primary: #ff4757;
+    --secondary: #2f3542;
+    --accent: #ffa502;
+    --bg: #1e272e;
+    --text: #f1f2f6;
+    --success: #2ed573;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    color: var(--text);
+    touch-action: none;
+}
+
+#gameCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: none;
+    pointer-events: none;
+}
+
+.screen.active {
+    display: flex;
+    pointer-events: auto;
+}
+
+.menu-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(30,39,46,0.95) 0%, rgba(47,53,66,0.9) 100%);
+    z-index: -1;
+}
+
+.menu-content {
+    position: relative;
+    margin: auto;
+    text-align: center;
+    padding: clamp(14px, 3vh, 28px) clamp(20px, 4vw, 44px);
+    max-width: min(92vw, 720px);
+    max-height: 94vh;
+    overflow-y: auto;
+    width: 92%;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    z-index: 1;
+}
+
+.menu-content.compact {
+    max-width: min(92vw, 520px);
+}
+
+.game-title {
+    font-size: clamp(1.8rem, 6vh, 4.2rem);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    text-shadow: 0 0 30px rgba(255,71,87,0.5);
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: clamp(0.75rem, 2vh, 1rem);
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: clamp(16px, 3vh, 32px);
+    text-transform: uppercase;
+}
+
+.menu-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.menu-btn {
+    padding: clamp(12px, 2.5vh, 18px) clamp(16px, 3vw, 28px);
+    font-size: clamp(0.9rem, 2.2vh, 1.05rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.15);
+    color: var(--text);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    pointer-events: auto;
+    white-space: nowrap;
+}
+
+.menu-btn:hover, .menu-btn:active {
+    background: rgba(255,71,87,0.25);
+    border-color: var(--primary);
+}
+
+.menu-btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.menu-btn.back {
+    background: transparent;
+    border-color: rgba(255,255,255,0.3);
+}
+
+.menu-btn.small {
+    padding: 10px 18px;
+    font-size: 0.85rem;
+    margin-top: 8px;
+}
+
+.notice {
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+}
+
+/* 背包 */
+.loadout-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0;
+    text-align: left;
+}
+
+.slot-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.slot-card h3 {
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 5px;
+}
+
+.weapon-list {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px;
+    max-height: min(52vh, 420px);
+    overflow-y: auto;
+}
+
+.weapon-option {
+    padding: 10px 12px;
+    margin: 6px 0;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.weapon-option.selected {
+    background: rgba(255,71,87,0.2);
+    border-color: var(--primary);
+}
+
+.weapon-option .weapon-type {
+    font-size: 0.7rem;
+    color: var(--accent);
+}
+
+/* 设置 */
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0;
+    padding: 0 6px;
+}
+
+.setting-row span:first-child {
+    flex: 1.4;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.setting-row input[type="range"] {
+    flex: 2;
+    height: 6px;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+}
+
+.setting-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--primary);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.setting-row span:last-child {
+    min-width: 36px;
+    text-align: right;
+}
+
+/* 键位 */
+#controlsMenu .menu-content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: 90vh;
+    padding: 0;
+}
+
+#controlsMenu .controls-header {
+    flex: 0 0 auto;
+    padding: 14px 16px 8px;
+    text-align: center;
+    background: rgba(0,0,0,0.4);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    z-index: 2;
+}
+
+#controlsMenu .controls-header h2 {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+}
+
+#controlsMenu .controls-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+#controlsMenu .controls-actions .menu-btn {
+    flex: 0 1 140px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    pointer-events: auto;
+    z-index: 3;
+}
+
+#controlsMenu .controls-header .notice {
+    margin: 6px 0 0;
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.control-grid {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 16px 18px;
+    text-align: left;
+    overflow-y: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+}
+
+.control-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.control-item.waiting {
+    background: rgba(255,71,87,0.2);
+    border-color: var(--primary);
+}
+
+.control-key {
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+/* HUD */
+.hud {
+    display: none;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hud.active {
+    display: flex;
+}
+
+.crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: all 0.08s ease;
+}
+
+.crosshair::before, .crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 0 5px rgba(0,0,0,0.9);
+    transition: all 0.08s ease;
+}
+
+.crosshair::before {
+    width: 2px;
+    height: 22px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.crosshair::after {
+    width: 22px;
+    height: 2px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.crosshair.aiming {
+    width: 6px;
+    height: 6px;
+}
+
+.crosshair.aiming::before,
+.crosshair.aiming::after {
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+}
+
+.crosshair.aiming::before {
+    width: 2px;
+    height: 6px;
+}
+
+.crosshair.aiming::after {
+    width: 6px;
+    height: 2px;
+}
+
+.hud-top {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+    pointer-events: none;
+}
+
+.score-board {
+    font-size: clamp(1.5rem, 3.5vh, 2.2rem);
+    font-weight: 900;
+    color: var(--text);
+    text-shadow: 0 0 10px rgba(0,0,0,0.9);
+}
+
+.timer {
+    font-size: 0.9rem;
+    color: var(--accent);
+}
+
+.health-bar.bottom {
+    width: clamp(120px, 20vw, 200px);
+    height: 18px;
+    margin-top: 6px;
+    border-radius: 4px;
+    opacity: 0.85;
+    background: rgba(0,0,0,0.5);
+}
+
+.hud-bottom {
+    position: absolute;
+    bottom: clamp(12px, 2.5vh, 24px);
+    left: clamp(12px, 2.5vw, 24px);
+    right: clamp(12px, 2.5vw, 24px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.weapon-name {
+    font-size: clamp(1rem, 2.5vh, 1.4rem);
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.current-ammo {
+    font-size: clamp(2rem, 5vh, 3rem);
+    font-weight: 900;
+    color: var(--text);
+}
+
+.health-bar {
+    width: clamp(120px, 20vw, 200px);
+    height: 20px;
+    background: rgba(0,0,0,0.6);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+.health-bar span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* 移动端控制 */
+.mobile-controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 8;
+    pointer-events: none;
+    display: none;
+}
+
+.mobile-controls.active {
+    display: block;
+}
+
+.joystick-area {
+    position: absolute;
+    bottom: clamp(18px, 3vh, 36px);
+    left: clamp(18px, 3vw, 36px);
+    width: clamp(100px, 12vh, 150px);
+    height: clamp(100px, 12vh, 150px);
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    pointer-events: auto;
+    touch-action: none;
+    transition: transform 0.05s ease;
+}
+
+.joystick-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(36px, 4.5vh, 56px);
+    height: clamp(36px, 4.5vh, 56px);
+    background: rgba(255,71,87,0.55);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.look-area {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 55%;
+    height: 100%;
+    pointer-events: auto;
+}
+
+.action-buttons {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 50%;
+    height: 55%;
+    pointer-events: none;
+}
+
+.action-btn {
+    position: absolute;
+    width: clamp(48px, 7vh, 64px);
+    height: clamp(48px, 7vh, 64px);
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.12);
+    color: var(--text);
+    font-weight: 700;
+    font-size: clamp(0.7rem, 1.6vh, 0.85rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    pointer-events: auto;
+    touch-action: none;
+    transition: transform 0.05s ease;
+}
+
+.action-btn.fire {
+    background: rgba(255,71,87,0.45);
+    width: clamp(68px, 9vh, 90px);
+    height: clamp(68px, 9vh, 90px);
+    font-size: clamp(0.85rem, 2vh, 1.05rem);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.kill-marker {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    pointer-events: none;
+    font-size: clamp(2rem, 6vh, 4rem);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 20px var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.kill-marker.active {
+    animation: killPop 0.7s ease-out forwards;
+}
+
+@keyframes killPop {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    60% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+}
+
+.action-btn.active {
+    background: rgba(255,71,87,0.5);
+    border-color: var(--primary);
+    box-shadow: 0 0 12px rgba(255,71,87,0.5);
+}
+
+.hit-marker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hit-marker.active {
+    opacity: 1;
+    animation: hitPulse 0.12s ease-out;
+}
+
+.hit-marker::before,
+.hit-marker::after {
+    content: '';
+    position: absolute;
+    background: var(--text);
+}
+
+.hit-marker::before {
+    width: 2px;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.hit-marker::after {
+    width: 2px;
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%) rotate(-45deg);
+}
+
+@keyframes hitPulse {
+    0% { transform: translate(-50%, -50%) scale(1.8); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.directional-damage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.damage-flash {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(255,71,87,0.7) 0%, transparent 70%);
+    transform-origin: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.damage-flash.active {
+    opacity: 1;
+    animation: flashFade 0.4s ease-out forwards;
+}
+
+@keyframes flashFade {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+@media (orientation: portrait) {
+    body::before {
+        content: '请旋转设备为横屏游玩';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        font-size: 1.2rem;
+        text-align: center;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .menu-content {
+        padding: 18px;
+    }
+    .loadout-container {
+        grid-template-columns: 1fr;
+    }
+    .control-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .control-item {
+        padding: 6px 8px;
+        font-size: 0.75rem;
+    }
+    .control-key {
+        font-size: 0.65rem;
+    }
+}
+
+@media (max-aspect-ratio: 4/3) {
+    .menu-content {
+        max-width: min(95vw, 520px);
+    }
+    .menu-buttons {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* HUD 编辑器 */
+.hud-editor {
+    display: none;
+    pointer-events: auto;
+    z-index: 20;
+}
+
+.hud-editor.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.hud-editor-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.55);
+    z-index: -1;
+}
+
+.hud-editor-hint {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text);
+    font-size: 0.9rem;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+    padding: 8px 16px;
+    border-radius: 8px;
+}
+
+.hud-editor-controls {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.75);
+    padding: 10px 14px;
+    border-radius: 12px;
+    z-index: 30;
+    pointer-events: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 95vw;
+}
+
+.hud-editor-controls span {
+    font-size: 0.8rem;
+    min-width: 44px;
+    text-align: center;
+}
+
+.hud-editor-elements {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hud-editor-item {
+    position: absolute;
+    pointer-events: auto;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.18);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.75rem;
+    user-select: none;
+}
+
+.hud-editor-item.joystick {
+    border-radius: 50%;
+}

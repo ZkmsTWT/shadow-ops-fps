@@ -1,0 +1,20 @@
+{
+  "name": "shadow-ops-fps",
+  "version": "1.0.0",
+  "description": "极简战术 FPS Demo",
+  "main": "index.html",
+  "scripts": {
+    "test": "node test.js",
+    "build:apk": "cordova build android",
+    "build:cap": "npx cap sync android && npx cap open android",
+    "serve": "python3 -m http.server 8080"
+  },
+  "keywords": ["fps", "game", "html5", "canvas"],
+  "license": "MIT",
+  "devDependencies": {
+    "cordova-android": "^13.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0"
+  }
+}

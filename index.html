@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ff4757">
+    <meta name="screen-orientation" content="landscape">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="manifest" href="manifest.json">
+    <title>SHADOW OPS - 战术 FPS</title>
+    <link rel="stylesheet" href="css/style.css?v=15">
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="mainMenu" class="screen active">
+        <div class="menu-bg"></div>
+        <div class="menu-content">
+            <h1 class="game-title">SHADOW OPS</h1>
+            <p class="subtitle">TACTICAL FPS</p>
+            <div class="menu-buttons">
+                <button class="menu-btn primary" data-action="multiplayer">多人游戏</button>
+                <button class="menu-btn" data-action="training">训练场</button>
+                <button class="menu-btn" data-action="loadout">背包设置</button>
+                <button class="menu-btn" data-action="settings">游戏设置</button>
+                <button class="menu-btn" data-action="controls">键位设置</button>
+                <button class="menu-btn" data-action="fullscreen">全屏显示</button>
+                <button class="menu-btn" data-action="quit">退出游戏</button>
+            </div>
+            <div class="player-stats"><span>Lv.1 新兵</span><span>金币: 0</span></div>
+        </div>
+    </div>
+
+    <div id="multiplayerMenu" class="screen">
+        <div class="menu-bg"></div>
+        <div class="menu-content compact">
+            <h2>多人游戏</h2>
+            <p class="notice">Demo 阶段仅提供本地 Bot 训练模式</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-action="botmatch">本地 Bot 对战</button>
+                <button class="menu-btn" data-action="custom">自定义房间</button>
+                <button class="menu-btn back" data-action="back">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadoutMenu" class="screen">
+        <div class="menu-bg"></div>
+        <div class="menu-content loadout-panel">
+            <h2>背包设置</h2>
+            <div class="loadout-container">
+                <div class="loadout-slots">
+                    <div class="slot-card" data-slot="primary"><h3>主武器</h3><div class="weapon-display" id="primaryDisplay">AK-47</div><button class="menu-btn small" data-action="changePrimary">更换</button></div>
+                    <div class="slot-card" data-slot="secondary"><h3>副武器</h3><div class="weapon-display" id="secondaryDisplay">沙漠之鹰</div><button class="menu-btn small" data-action="changeSecondary">更换</button></div>
+                    <div class="slot-card" data-slot="melee"><h3>近战</h3><div class="weapon-display" id="meleeDisplay">爪刀</div></div>
+                </div>
+                <div class="weapon-list" id="weaponList"><h3>选择武器</h3><div id="weaponOptions"></div></div>
+            </div>
+            <button class="menu-btn back" data-action="back">返回主页</button>
+        </div>
+    </div>
+
+    <div id="settingsMenu" class="screen">
+        <div class="menu-bg"></div>
+        <div class="menu-content compact">
+            <h2>游戏设置</h2>
+            <div class="setting-row"><span>腰射灵敏度</span><input type="range" id="sensHipSlider" min="0.2" max="5" step="0.1" value="1.2"><span id="sensHipValue">1.2</span></div>
+            <div class="setting-row"><span>机瞄灵敏度</span><input type="range" id="sensAimSlider" min="0.2" max="5" step="0.1" value="0.8"><span id="sensAimValue">0.8</span></div>
+            <div class="setting-row"><span>狙击灵敏度</span><input type="range" id="sensScopeSlider" min="0.1" max="3" step="0.05" value="0.4"><span id="sensScopeValue">0.4</span></div>
+            <div class="setting-row"><span>镜头晃动</span><input type="range" id="shakeSlider" min="0" max="2" step="0.1" value="1"><span id="shakeValue">1.0</span></div>
+            <div class="setting-row"><span>视野范围 (FOV)</span><input type="range" id="fovSlider" min="70" max="120" step="1" value="100"><span id="fovValue">100</span></div>
+            <div class="setting-row"><span>反转水平视角</span><input type="checkbox" id="invertX"><span></span></div>
+            <div class="setting-row"><span>反转垂直视角</span><input type="checkbox" id="invertY"><span></span></div>
+            <div class="setting-row"><span>长按蹲</span><input type="checkbox" id="longPressCrouch" checked><span></span></div>
+            <div class="setting-row"><span>长按趴</span><input type="checkbox" id="longPressProne" checked><span></span></div>
+            <div class="setting-row"><span>长按开镜</span><input type="checkbox" id="longPressAim" checked><span></span></div>
+            <button class="menu-btn" data-action="hudEditor">自定义 HUD</button>
+            <button class="menu-btn" data-action="fullscreen">全屏显示</button>
+            <button class="menu-btn back" data-action="back">返回</button>
+        </div>
+    </div>
+
+    <div id="controlsMenu" class="screen">
+        <div class="menu-bg"></div>
+        <div class="menu-content compact controls-panel">
+            <div class="controls-header">
+                <h2>键位设置</h2>
+                <div class="controls-actions">
+                    <button class="menu-btn" data-action="resetControls">恢复默认</button>
+                    <button class="menu-btn back" data-action="back">返回</button>
+                </div>
+                <p class="notice">点击按键后按下新键位，Esc 取消</p>
+            </div>
+            <div class="control-grid" id="controlGrid"></div>
+        </div>
+    </div>
+
+    <div id="hudEditor" class="screen hud-editor">
+        <div class="hud-editor-bg"></div>
+        <div class="hud-editor-hint">拖动按钮和摇杆调整位置，点击“完成”保存</div>
+        <div class="hud-editor-controls">
+            <button class="menu-btn small" id="hudSizeDown">- 按钮</button><span id="hudSizeValue">100%</span>
+            <button class="menu-btn small" id="hudSizeUp">+ 按钮</button>
+            <button class="menu-btn small" id="hudOpacityDown">- 透明</button><span id="hudOpacityValue">50%</span>
+            <button class="menu-btn small" id="hudOpacityUp">+ 透明</button>
+            <button class="menu-btn" id="hudReset">恢复默认</button>
+            <button class="menu-btn primary" id="hudDone">完成</button>
+        </div>
+        <div class="hud-editor-elements" id="hudEditorElements"></div>
+    </div>
+
+    <div id="hud" class="screen hud">
+        <div class="crosshair" id="crosshair"></div>
+        <div class="hud-top">
+            <div class="score-board"><span id="teamScore">0</span> - <span id="enemyScore">0</span></div>
+            <div class="timer" id="gameTimer">10:00</div>
+        </div>
+        <div class="hud-bottom">
+            <div class="weapon-info">
+                <div class="weapon-name" id="hudWeaponName">AK-47</div>
+                <div class="ammo-counter"><span class="current-ammo" id="hudAmmo">30</span><span class="reserve-ammo" id="hudReserve">/90</span></div>
+                <div class="health-bar bottom"><div class="health-fill" id="healthFill"></div><span id="healthText">100 HP</span></div>
+            </div>
+            <div class="player-state"><div class="stance-indicator" id="stanceIndicator">站立</div></div>
+        </div>
+        <div class="hit-marker" id="hitMarker"></div>
+        <div class="kill-feed" id="killFeed"></div>
+        <div class="kill-marker" id="killMarker"></div>
+        <div class="directional-damage" id="dirDamage"></div>
+    </div>
+
+    <div id="pauseMenu" class="screen">
+        <div class="menu-bg"></div>
+        <div class="menu-content compact">
+            <h2>暂停</h2>
+            <div class="menu-buttons">
+                <button class="menu-btn" data-action="resume">继续游戏</button>
+                <button class="menu-btn" data-action="restart">重新开始</button>
+                <button class="menu-btn" data-action="menu">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading" class="screen"><div class="loading-text">加载中...</div></div>
+
+    <div id="mobileControls" class="mobile-controls hidden">
+        <div class="joystick-area" id="moveJoystick"><div class="joystick-knob"></div></div>
+        <div class="look-area" id="lookArea"></div>
+        <div class="action-buttons" id="actionButtons">
+            <button class="action-btn" id="aimBtn">镜</button>
+            <button class="action-btn" id="jumpBtn">跳</button>
+            <button class="action-btn" id="crouchBtn">蹲</button>
+            <button class="action-btn" id="proneBtn">趴</button>
+            <button class="action-btn" id="slideBtn">滑</button>
+            <button class="action-btn" id="reloadBtn">R</button>
+            <button class="action-btn" id="swapBtn">切</button>
+            <button class="action-btn fire" id="fireBtn">射</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=15"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?v=15"></script>
+    <script src="js/weaponData.js?v=15"></script>
+    <script src="js/input.js?v=15"></script>
+    <script src="js/player.js?v=15"></script>
+    <script src="js/world.js?v=15"></script>
+    <script src="js/viewModels.js?v=15"></script>
+    <script src="js/renderer.js?v=15"></script>
+    <script src="js/game.js?v=15"></script>
+    <script src="js/ui.js?v=15"></script>
+    <script src="js/main.js?v=15"></script>
+</body>
+</html>
