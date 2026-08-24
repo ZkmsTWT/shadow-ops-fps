@@ -1,100 +1,29 @@
-# Shadow Ops FPS - 极简战术 FPS Demo
+# SHADOW OPS - 手机端 HTML5 FPS
 
-一个基于 HTML5 Canvas 的轻量级第一人称射击小游戏，画风简洁、机动性高、镜头晃动拟真。
+全仿 COD/泰坦陨落 手感的手机端 FPS，纯 HTML5 + Three.js (r128)，无构建工具。
 
-## 项目结构
+## 当前版本 v15
 
-```
-FPSGame/
-├── index.html          # 主页面
-├── css/style.css       # 样式表
-├── js/
-│   ├── weaponData.js   # 武器数据
-│   ├── renderer.js     # 2D Canvas 渲染器
-│   ├── player.js       # 玩家/Bot 逻辑
-│   ├── world.js        # 地图、碰撞、AI
-│   ├── input.js        # 键盘/鼠标/触摸输入
-│   ├── game.js         # 游戏主循环
-│   ├── ui.js           # 菜单 UI
-│   └── main.js         # 入口
-├── assets/             # 图标资源（可替换）
-├── config.xml          # Cordova 配置
-├── capacitor.config.json # Capacitor 配置
-├── package.json        # Node 依赖
-├── manifest.json       # PWA 配置
-├── sw.js               # Service Worker
-├── test.js             # 基础测试
-└── BUILD_APK.md        # APK 打包指南
-```
+- **纯净视角**：第一人称手臂/枪/腿模型已全部移除（验证命中用），仅保留红点准星、狙击镜、受击特效；命中确认后再逐步适配动画
+- **命中修复**：子弹起点沿视线前伸 0.9m（枪口延伸出屏幕），raycast 步长 0.04m，hitbox 与模型统一 1.0 缩放
+- **键位即时生效**：设置页改键后立即保存并生效（`InputManager.setControl`）
+- **长按蹲/趴默认关闭**：设置里可单独开关长按蹲/趴/开镜
+- **Bot 不再穿墙开枪**：bot 开火前做视线遮挡检测（`hasLineOfSight`）
+- **高帧率**：渲染像素比强制为 1
 
-## 已实现功能
+## 功能
 
-### 主页
-- 多人游戏（本地 Bot 对战）
-- 训练场
-- 背包设置
-- 游戏设置
+滑铲 / 滑墙 / 攀爬 / 爪刀近战 / 三档灵敏度 / HUD 自定义编辑器 / 键鼠+触控双输入 / 无限备弹
 
-### 武器系统（Demo）
-- 主武器：AK-47 步枪、SKS 射手步枪、M249 机枪、AA-12 霰弹枪、AWP 狙击枪
-- 副武器：沙漠之鹰
-- 近战：爪刀
-- 每把武器独立的伤害、射速、后坐力、弹容、换弹时间
-
-### 动作系统
-- 镜头晃动（后坐力、受伤、移动脚步晃动）
-- 跳跃
-- 下蹲/趴下（高度变化，速度变化）
-- 滑铲（高速滑行后进入趴下）
-- 冲刺
-- 动作衔接平滑过渡
-
-### 画面
-- 极简低多边形画风
-- 天空/地面网格
-- 3D 投影墙体
-- 枪口火焰
-- 受伤红屏
-- 子弹轨迹
-- 狙击枪开镜效果
-
-### 操作
-- PC：WASD 移动，鼠标瞄准，左键开火，右键瞄准，空格跳，Shift 冲刺，C 下蹲，X 趴下，V 滑铲，R 换弹，Q/1 切枪
-- 移动端：左下角虚拟摇杆，右侧动作按钮，右侧屏幕滑动转向
-
-## 运行方式
+## 运行
 
 ```bash
-# 本地服务器
-npm run serve
-# 或
+cd FPSGame
 python3 -m http.server 8080
-
-# 基础测试
-npm test
 ```
 
-## APK 打包
+浏览器打开 `http://localhost:8080/index.html?v=15`（改版本号强刷缓存）。
+手机访问同一局域网 IP 即可。
 
-详见 `BUILD_APK.md`，支持 Cordova 和 Capacitor 两种方式。
-
-```bash
-# Cordova 快速打包
-npm install -g cordova
-cordova platform add android
-cordova build android
-```
-
-## 兼容性
-
-- 现代浏览器（Chrome、Firefox、Safari、Edge）
-- Android WebView（Cordova/Capacitor）
-- 推荐横屏游玩
-
-## 后续可扩展
-
-- 添加更多武器和地图
-- 联网多人对战（WebSocket）
-- 更复杂的光照和粒子效果
-- 声音系统（射击、脚步、环境音）
-- 成就和任务系统
+## 打包 APK
+见 [BUILD_APK.md](BUILD_APK.md)（Cordova / Capacitor）。
